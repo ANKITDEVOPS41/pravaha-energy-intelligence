@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="520" viewBox="0 0 700 520" font-family="Inter, Arial, sans-serif">
+  <rect width="700" height="520" fill="#0d1117"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect x="150" y="16" width="400" height="54" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="350" y="49" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700">Raw CSV (datetime, temperature, energy_consumption)</text>
+
+  <line x1="350" y1="70" x2="350" y2="100" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="120" y="102" width="460" height="54" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="350" y="135" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700">Feature Engineering (lag_1..lag_24, hour, dayofweek, month)</text>
+
+  <line x1="350" y1="156" x2="350" y2="186" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="150" y="188" width="400" height="54" rx="8" fill="#161b22" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="350" y="221" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">XGBoost Regressor (models/xgboost_model.pkl)</text>
+
+  <line x1="350" y1="242" x2="240" y2="272" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="350" y1="242" x2="350" y2="330" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="60" y="274" width="360" height="50" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="240" y="304" text-anchor="middle" fill="#e6edf3" font-size="11">Holdout Evaluation (RMSE / MAE / MAPE) -&gt; /metrics/holdout</text>
+
+  <rect x="130" y="332" width="440" height="60" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="350" y="358" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="700">FastAPI (api.py)</text>
+  <text x="350" y="378" text-anchor="middle" fill="#8b949e" font-size="10">/predict /historical /aggregate /retrain /model/info</text>
+
+  <line x1="350" y1="392" x2="350" y2="422" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="130" y="424" width="440" height="60" rx="8" fill="#161b22" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="350" y="450" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">Live console (static/index.html)</text>
+  <text x="350" y="470" text-anchor="middle" fill="#8b949e" font-size="10">real fetch() calls, no mock data</text>
+</svg>

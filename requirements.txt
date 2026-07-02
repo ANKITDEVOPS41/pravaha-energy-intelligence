@@ -1,0 +1,14 @@
+pandas
+numpy
+scikit-learn
+xgboost
+matplotlib
+pyyaml
+joblib
+plotly
+fastapi
+uvicorn[standard]
+
+# Optional (LSTM model in src/models/lstm_model.py, not used by the
+# production XGBoost pipeline). Install separately if you need the
+# deep-learning baseline: pip install tensorflow

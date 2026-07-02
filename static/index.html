@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WattCurve | Energy Forecasting Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #0a0f1a;
+    --panel: rgba(15,23,42,0.7);
+    --panel2: rgba(17,31,48,0.6);
+    --border: rgba(51,65,85,0.4);
+    --border-strong: rgba(51,65,85,0.7);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --teal: #14b8a6;
+    --blue: #0ea5e9;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  body {
+    margin: 0; font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text); min-height: 100vh;
+  }
+  a { color: var(--blue); }
+  .top-accent { height: 3px; background: var(--teal); }
+  header {
+    background: rgba(10,15,26,0.85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
+  }
+  .header-inner { max-width: 1180px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-icon {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: var(--teal);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 8px 20px -6px rgba(20,184,166,0.5);
+  }
+  .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; }
+  .brand h1 span { color: var(--teal); }
+  .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+  .status-pill { display: flex; align-items: center; gap: 9px; background: rgba(15,23,42,0.8); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; font-size: 0.85rem; font-weight: 500; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,0.5);} 50% { opacity: .6; box-shadow: 0 0 0 5px rgba(34,197,94,0);} }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 60px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  @media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .kpi-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); font-weight: 700; }
+  .kpi-val { font-size: 2rem; font-weight: 800; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 0.75rem; color: var(--dim); margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-split { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .grid-split { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+  .card-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  .card-title-left { display: flex; align-items: center; gap: 8px; }
+  .card-title .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+  .card-sub { font-size: 0.82rem; color: var(--muted); margin: 0 0 18px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); margin-bottom: 7px; }
+  .field input, .field select {
+    width: 100%; background: rgba(15,23,42,0.8); border: 1px solid var(--border-strong);
+    color: var(--text); border-radius: 9px; padding: 10px 12px; font-size: 0.9rem;
+    font-family: inherit; outline: none; transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus, .field select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(20,184,166,0.15); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn {
+    width: 100%; border: none; border-radius: 10px; padding: 13px;
+    font-family: inherit; font-size: 0.92rem; font-weight: 700; color: #06251f; cursor: pointer;
+    background: var(--teal);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: filter .15s ease, transform .1s ease;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  .btn-secondary { background: rgba(15,23,42,0.8); border: 1px solid var(--border-strong); color: var(--text); }
+  .spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(6,37,31,0.3); border-top-color: #06251f; animation: spin .7s linear infinite; display: none; }
+  .spinner.show { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .result-box { margin-top: 18px; border-radius: 12px; padding: 18px; border: 1px solid var(--border); display: none; animation: fadein .3s ease; }
+  .result-box.show { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .result-box.ok { background: rgba(20,184,166,0.08); border-color: rgba(20,184,166,0.35); }
+  .result-box.warn { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.35); }
+  .result-big { font-size: 2rem; font-weight: 800; color: var(--teal); }
+  .result-msg { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .insight-list { margin: 14px 0 0; padding: 0; list-style: none; font-size: 0.82rem; color: var(--muted); }
+  .insight-list li { padding: 6px 0; border-top: 1px solid rgba(51,65,85,0.25); }
+  .insight-list li:first-child { border-top: none; }
+  svg.chart { width: 100%; height: 220px; overflow: visible; }
+  .chart-wrap { background: var(--panel2); border-radius: 10px; padding: 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab { padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; border: 1px solid var(--border); background: transparent; color: var(--dim); cursor: pointer; }
+  .tab.active { background: var(--teal); color: #06251f; border-color: var(--teal); }
+  footer { border-top: 1px solid var(--border); margin-top: 20px; }
+  .footer-inner { max-width: 1180px; margin: 0 auto; padding: 22px 24px; text-align: center; font-size: 0.85rem; color: var(--dim); }
+  .footer-inner a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  .footer-inner a:hover { text-decoration: underline; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; font-size: 0.85rem; box-shadow: 0 10px 30px rgba(0,0,0,0.4); display: none; z-index: 100; }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+  <div class="top-accent"></div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <h1>Watt<span>Curve</span></h1>
+          <p>Hourly Energy Forecasting Console</p>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span id="status-dot" class="status-dot pulse"></span>
+        <span id="status-text">Connecting…</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">RMSE (holdout)</div><div class="kpi-val" id="kpi-rmse">—</div><div class="kpi-sub">MWh</div></div>
+      <div class="kpi"><div class="kpi-label">MAE</div><div class="kpi-val" id="kpi-mae">—</div><div class="kpi-sub">MWh</div></div>
+      <div class="kpi"><div class="kpi-label">MAPE</div><div class="kpi-val" id="kpi-mape">—</div><div class="kpi-sub">%</div></div>
+      <div class="kpi"><div class="kpi-label">Holdout samples</div><div class="kpi-val" id="kpi-n">—</div><div class="kpi-sub">hours</div></div>
+    </div>
+
+    <div class="grid-split">
+      <div class="card">
+        <h2 class="card-title"><span class="card-title-left"><span class="dot"></span>Forecast</h2>
+        <p class="card-sub">Pick a real timestamp, pulls live lag features and produces a genuine model prediction.</p>
+        <div class="row2">
+          <div class="field"><label>Forecast date</label><input type="date" id="f-date" /></div>
+          <div class="field"><label>Hour: <span id="f-hour-val">12</span></label><input type="range" id="f-hour" min="0" max="23" value="12" /></div>
+        </div>
+        <button class="btn" id="predict-btn"><span class="spinner" id="predict-spinner"></span><span id="predict-btn-label">Run Forecast</span></button>
+        <div class="result-box" id="predict-result">
+          <div class="result-big" id="result-value">—</div>
+          <div class="result-msg" id="result-msg"></div>
+          <ul class="insight-list" id="result-insights"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><span class="card-title-left"><span class="dot"></span>Historical Consumption</h2>
+        <p class="card-sub">Real hourly data, filter any date range.</p>
+        <div class="row2">
+          <div class="field"><label>Start date</label><input type="date" id="h-start" /></div>
+          <div class="field"><label>End date</label><input type="date" id="h-end" /></div>
+        </div>
+        <div class="chart-wrap"><svg class="chart" id="hist-chart"></svg></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h2 class="card-title">
+        <span class="card-title-left"><span class="dot"></span>Average Consumption</span>
+        <div class="tabs">
+          <button class="tab active" data-agg="hour">By Hour</button>
+          <button class="tab" data-agg="dayofweek">By Day</button>
+        </div>
+      </h2>
+      <div class="chart-wrap"><svg class="chart" id="agg-chart"></svg></div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h2 class="card-title">
+        <span class="card-title-left"><span class="dot"></span>Predicted vs Actual: Last 48 Hours (Live)</span>
+        <span style="font-size:0.72rem;color:var(--dim);font-weight:600;">Every point computed from the live model, not a demo example</span>
+      </h2>
+      <div class="chart-wrap"><svg class="chart" id="accuracy-chart"></svg></div>
+      <div style="display:flex;gap:20px;margin-top:12px;font-size:0.78rem;color:var(--muted);">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0ea5e9;margin-right:6px;"></span>Actual</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;margin-right:6px;"></span>Predicted</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span class="card-title-left"><span class="dot"></span>Model Operations</h2>
+      <p class="card-sub">Retrain the production model on the current dataset and hot-swap it, no restart required.</p>
+      <button class="btn btn-secondary" id="retrain-btn" style="max-width:260px;">
+        <span class="spinner" id="retrain-spinner"></span>
+        <span id="retrain-btn-label">Retrain Model</span>
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      Built by <a href="https://github.com/Hamilas">Rayen Lassoued</a> ·
+      <a href="https://github.com/Hamilas">github.com/Hamilas</a> ·
+      <a href="https://www.linkedin.com/in/lassoued-rayen/">https://www.linkedin.com/in/lassoued-rayen/</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+  <div id="chart-tooltip" style="position:fixed;display:none;background:#111827;border:1px solid rgba(51,65,85,0.7);border-radius:8px;padding:8px 12px;font-size:0.78rem;pointer-events:none;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.4);white-space:nowrap;"></div>
+
+<script>
+const API = window.location.origin;
+let currentAgg = 'hour';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function drawLineChart(svgEl, points) {
+  svgEl.innerHTML = '';
+  if (!points.length) { svgEl.innerHTML = '<text x="10" y="20" fill="#64748b" font-size="12">No data</text>'; return; }
+  const W = svgEl.clientWidth || 900, H = 220, PAD = { t: 10, r: 10, b: 24, l: 44 };
+  const values = points.map(p => p.value);
+  const minY = Math.min(...values), maxY = Math.max(...values);
+  const xRange = W - PAD.l - PAD.r, yRange = H - PAD.t - PAD.b;
+  const toX = i => PAD.l + (i / (points.length - 1 || 1)) * xRange;
+  const toY = v => PAD.t + (1 - (v - minY) / ((maxY - minY) || 1)) * yRange;
+  let path = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(p.value).toFixed(1)}`).join(' ');
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = PAD.t + (i / 4) * yRange;
+    const val = (maxY - (i / 4) * (maxY - minY)).toFixed(0);
+    grid += `<line x1="${PAD.l}" y1="${y}" x2="${W - PAD.r}" y2="${y}" stroke="#1e293b" stroke-width="1"/>`;
+    grid += `<text x="${PAD.l - 8}" y="${y + 4}" fill="#64748b" font-size="10" text-anchor="end">${val}</text>`;
+  }
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svgEl.innerHTML = grid
+    + `<path d="${path}" fill="none" stroke="#0ea5e9" stroke-width="1.6"/>`
+    + `<line id="hover-crosshair" x1="0" y1="${PAD.t}" x2="0" y2="${H - PAD.b}" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3" style="display:none"/>`
+    + `<circle id="hover-dot" r="4" fill="#0ea5e9" stroke="#0a0f1a" stroke-width="2" style="display:none"/>`;
+
+  const crosshair = svgEl.querySelector('#hover-crosshair');
+  const dot = svgEl.querySelector('#hover-dot');
+  const tooltip = document.getElementById('chart-tooltip');
+
+  function onMove(evt) {
+    const rect = svgEl.getBoundingClientRect();
+    const scaleX = W / rect.width;
+    const mx = (evt.clientX - rect.left) * scaleX;
+    const idx = Math.round(((mx - PAD.l) / xRange) * (points.length - 1));
+    const clamped = Math.max(0, Math.min(points.length - 1, idx));
+    const p = points[clamped];
+    if (!p) return;
+    const px = toX(clamped), py = toY(p.value);
+    crosshair.setAttribute('x1', px); crosshair.setAttribute('x2', px);
+    crosshair.style.display = 'block';
+    dot.setAttribute('cx', px); dot.setAttribute('cy', py);
+    dot.style.display = 'block';
+
+    tooltip.style.display = 'block';
+    tooltip.style.left = (evt.clientX + 14) + 'px';
+    tooltip.style.top = (evt.clientY - 12) + 'px';
+    tooltip.innerHTML = `<strong>${p.value.toFixed(2)} MWh</strong><br><span style="color:#94a3b8">${p.t}</span>`;
+  }
+  function onLeave() {
+    crosshair.style.display = 'none';
+    dot.style.display = 'none';
+    tooltip.style.display = 'none';
+  }
+  svgEl.onmousemove = onMove;
+  svgEl.onmouseleave = onLeave;
+}
+
+function drawBarChart(svgEl, labels, values) {
+  svgEl.innerHTML = '';
+  const W = svgEl.clientWidth || 900, H = 220, PAD = { t: 10, r: 10, b: 26, l: 36 };
+  const maxV = Math.max(...values) * 1.1;
+  const xRange = W - PAD.l - PAD.r, yRange = H - PAD.t - PAD.b;
+  const bw = xRange / labels.length * 0.7;
+  const gap = xRange / labels.length;
+  const tooltip = document.getElementById('chart-tooltip');
+  let bars = '';
+  labels.forEach((lbl, i) => {
+    const h = (values[i] / maxV) * yRange;
+    const x = PAD.l + i * gap + (gap - bw) / 2;
+    const y = PAD.t + (yRange - h);
+    bars += `<rect class="bar-rect" data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#14b8a6" style="cursor:pointer;transition:fill .1s"/>`;
+    bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" fill="#64748b" font-size="9" text-anchor="middle">${lbl}</text>`;
+  });
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svgEl.innerHTML = bars;
+
+  svgEl.querySelectorAll('.bar-rect').forEach(rect => {
+    rect.addEventListener('mouseenter', (evt) => {
+      rect.setAttribute('fill', '#5eead4');
+      const i = parseInt(rect.dataset.idx);
+      tooltip.style.display = 'block';
+      tooltip.innerHTML = `<strong>${values[i].toFixed(2)} MWh</strong><br><span style="color:#94a3b8">${labels[i]}</span>`;
+    });
+    rect.addEventListener('mousemove', (evt) => {
+      tooltip.style.left = (evt.clientX + 14) + 'px';
+      tooltip.style.top = (evt.clientY - 12) + 'px';
+    });
+    rect.addEventListener('mouseleave', () => {
+      rect.setAttribute('fill', '#14b8a6');
+      tooltip.style.display = 'none';
+    });
+  });
+}
+
+function drawMultiLineChart(svgEl, points) {
+  svgEl.innerHTML = '';
+  if (!points.length) { svgEl.innerHTML = '<text x="10" y="20" fill="#64748b" font-size="12">No data</text>'; return; }
+  const W = svgEl.clientWidth || 900, H = 220, PAD = { t: 10, r: 10, b: 24, l: 44 };
+  const allVals = points.flatMap(p => [p.actual, p.predicted]);
+  const minY = Math.min(...allVals), maxY = Math.max(...allVals);
+  const xRange = W - PAD.l - PAD.r, yRange = H - PAD.t - PAD.b;
+  const toX = i => PAD.l + (i / (points.length - 1 || 1)) * xRange;
+  const toY = v => PAD.t + (1 - (v - minY) / ((maxY - minY) || 1)) * yRange;
+
+  const actualPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(p.actual).toFixed(1)}`).join(' ');
+  const predPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(p.predicted).toFixed(1)}`).join(' ');
+
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = PAD.t + (i / 4) * yRange;
+    const val = (maxY - (i / 4) * (maxY - minY)).toFixed(0);
+    grid += `<line x1="${PAD.l}" y1="${y}" x2="${W - PAD.r}" y2="${y}" stroke="#1e293b" stroke-width="1"/>`;
+    grid += `<text x="${PAD.l - 8}" y="${y + 4}" fill="#64748b" font-size="10" text-anchor="end">${val}</text>`;
+  }
+
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svgEl.innerHTML = grid
+    + `<path d="${actualPath}" fill="none" stroke="#0ea5e9" stroke-width="1.6"/>`
+    + `<path d="${predPath}" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4,3"/>`
+    + `<line id="hover-crosshair" x1="0" y1="${PAD.t}" x2="0" y2="${H - PAD.b}" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3" style="display:none"/>`;
+
+  const crosshair = svgEl.querySelector('#hover-crosshair');
+  const tooltip = document.getElementById('chart-tooltip');
+
+  svgEl.onmousemove = (evt) => {
+    const rect = svgEl.getBoundingClientRect();
+    const scaleX = W / rect.width;
+    const mx = (evt.clientX - rect.left) * scaleX;
+    const idx = Math.max(0, Math.min(points.length - 1, Math.round(((mx - PAD.l) / xRange) * (points.length - 1))));
+    const p = points[idx];
+    if (!p) return;
+    const px = toX(idx);
+    crosshair.setAttribute('x1', px); crosshair.setAttribute('x2', px);
+    crosshair.style.display = 'block';
+    tooltip.style.display = 'block';
+    tooltip.style.left = (evt.clientX + 14) + 'px';
+    tooltip.style.top = (evt.clientY - 12) + 'px';
+    const err = Math.abs(p.actual - p.predicted).toFixed(2);
+    tooltip.innerHTML = `<span style="color:#94a3b8">${p.t}</span><br><strong style="color:#0ea5e9">Actual: ${p.actual.toFixed(2)} MWh</strong><br><strong style="color:#f59e0b">Predicted: ${p.predicted.toFixed(2)} MWh</strong><br><span style="color:#64748b">Error: ${err} MWh</span>`;
+  };
+  svgEl.onmouseleave = () => { crosshair.style.display = 'none'; tooltip.style.display = 'none'; };
+}
+
+async function loadRecentAccuracy() {
+  const r = await fetch(`${API}/metrics/recent-accuracy?hours=48`);
+  const d = await r.json();
+  drawMultiLineChart(document.getElementById('accuracy-chart'), d.points);
+}
+
+async function loadHealth() {
+  try {
+    const r = await fetch(`${API}/health`);
+    if (!r.ok) throw new Error();
+    document.getElementById('status-dot').style.background = 'var(--green)';
+    document.getElementById('status-text').textContent = 'API Online';
+  } catch {
+    document.getElementById('status-dot').style.background = 'var(--red)';
+    document.getElementById('status-dot').classList.remove('pulse');
+    document.getElementById('status-text').textContent = 'API Offline';
+  }
+}
+
+async function loadHoldout() {
+  const r = await fetch(`${API}/metrics/holdout`);
+  const d = await r.json();
+  document.getElementById('kpi-rmse').textContent = d.rmse?.toFixed(2) ?? '—';
+  document.getElementById('kpi-mae').textContent = d.mae?.toFixed(2) ?? '—';
+  document.getElementById('kpi-mape').textContent = d.mape ? d.mape.toFixed(2) + '%' : '—';
+  document.getElementById('kpi-n').textContent = d.n_samples?.toLocaleString() ?? '—';
+}
+
+async function loadHistorical() {
+  const start = document.getElementById('h-start').value;
+  const end = document.getElementById('h-end').value;
+  if (!start || !end) return;
+  const r = await fetch(`${API}/historical?start=${start}&end=${end}`);
+  const d = await r.json();
+  drawLineChart(document.getElementById('hist-chart'), d.points);
+}
+
+async function loadAggregate() {
+  const r = await fetch(`${API}/aggregate?by=${currentAgg}`);
+  const d = await r.json();
+  drawBarChart(document.getElementById('agg-chart'), d.labels, d.values);
+}
+
+async function runForecast() {
+  const date = document.getElementById('f-date').value;
+  const hour = document.getElementById('f-hour').value;
+  const btn = document.getElementById('predict-btn');
+  const spinner = document.getElementById('predict-spinner');
+  const label = document.getElementById('predict-btn-label');
+  btn.disabled = true; spinner.classList.add('show'); label.textContent = 'Predicting…';
+
+  try {
+    const r = await fetch(`${API}/predict?date=${date}&hour=${hour}`);
+    const d = await r.json();
+    const box = document.getElementById('predict-result');
+    if (!d.ok) {
+      box.className = 'result-box show warn';
+      document.getElementById('result-value').textContent = '!';
+      document.getElementById('result-msg').textContent = d.message;
+      document.getElementById('result-insights').innerHTML = '';
+    } else {
+      box.className = 'result-box show ok';
+      document.getElementById('result-value').textContent = d.prediction.toFixed(2) + ' MWh';
+      document.getElementById('result-msg').textContent = `Predicted consumption for ${d.datetime}`;
+      document.getElementById('result-insights').innerHTML = d.insights.map(i => `<li>${i}</li>`).join('');
+    }
+  } catch (e) {
+    showToast('Prediction failed: ' + e.message);
+  } finally {
+    btn.disabled = false; spinner.classList.remove('show'); label.textContent = 'Run Forecast';
+  }
+}
+
+async function retrainModel() {
+  const btn = document.getElementById('retrain-btn');
+  const spinner = document.getElementById('retrain-spinner');
+  const label = document.getElementById('retrain-btn-label');
+  btn.disabled = true; spinner.classList.add('show'); label.textContent = 'Retraining… (this can take a minute)';
+  try {
+    const r = await fetch(`${API}/retrain`, { method: 'POST' });
+    const d = await r.json();
+    showToast(d.ok ? `Model retrained on ${d.trained_rows.toLocaleString()} rows` : 'Retrain failed');
+    await loadHoldout();
+    await loadRecentAccuracy();
+  } catch (e) {
+    showToast('Retrain failed: ' + e.message);
+  } finally {
+    btn.disabled = false; spinner.classList.remove('show'); label.textContent = 'Retrain Model';
+  }
+}
+
+document.getElementById('f-hour').addEventListener('input', (e) => {
+  document.getElementById('f-hour-val').textContent = e.target.value;
+});
+document.getElementById('predict-btn').addEventListener('click', runForecast);
+document.getElementById('retrain-btn').addEventListener('click', retrainModel);
+document.getElementById('h-start').addEventListener('change', loadHistorical);
+document.getElementById('h-end').addEventListener('change', loadHistorical);
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentAgg = tab.dataset.agg;
+    loadAggregate();
+  });
+});
+
+(async function init() {
+  await loadHealth();
+  await loadHoldout();
+
+  const info = await (await fetch(`${API}/model/info`)).json();
+  const end = info.data_range.end.slice(0, 10);
+  const startDefault = new Date(new Date(end) - 30 * 86400000).toISOString().slice(0, 10);
+  const forecastDefault = new Date(new Date(end) - 2 * 86400000).toISOString().slice(0, 10);
+  document.getElementById('h-start').value = startDefault;
+  document.getElementById('h-end').value = end;
+  document.getElementById('f-date').value = forecastDefault;
+
+  await loadHistorical();
+  await loadAggregate();
+  await loadRecentAccuracy();
+  setInterval(loadHealth, 15000);
+})();
+</script>
+</body>
+</html>
