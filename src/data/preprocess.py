@@ -6,7 +6,7 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     Basic cleaning of data: handle missing values, duplicates.
     """
     df = df.drop_duplicates()
-    df = df.fillna(method='ffill').fillna(method='bfill')
+    df = df.ffill().bfill()
     return df
 
 def resample_data(df: pd.DataFrame, freq: str = 'H') -> pd.DataFrame:
