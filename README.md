@@ -103,10 +103,6 @@ Open http://localhost:8519
 - **Stadtwerke (municipal utilities)** (e.g. Stadtwerke Bonn, Stadtwerke München): use hourly load forecasts to plan generation purchases and reduce balancing costs
 - **Transmission/Distribution System Operators** (e.g. Amprion, 50Hertz, TenneT): rely on demand forecasting to balance the grid and integrate wind/solar generation
 - **Energy trading desks**: short-term load forecasts feed into day-ahead market bidding strategies
-
-## Author
-
-**Rayen Lassoued**
 [github.com/Hamilas](https://github.com/Hamilas) | [LinkedIn](https://www.linkedin.com/in/lassoued-rayen/)
 
 ## License
