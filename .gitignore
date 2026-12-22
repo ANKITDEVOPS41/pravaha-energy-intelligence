@@ -172,3 +172,17 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Code-only & NDA exclusions
+data/
+models/
+*.csv
+*.parquet
+*.pkl
+*.joblib
+*.lgb
+*.h5
+*.xlsx
+*.db
+*.sqlite*
+*.duckdb*
